@@ -1,0 +1,163 @@
+@import 'tailwindcss';
+
+/*
+ * Identidade visual do Chatflow
+ *
+ * Base de neutros estruturados (azul-marinho e cinzas azulados), um único destaque
+ * confiável (azul-cobalto) e cores de sinalização universais para estados:
+ *   verde = concluído · âmbar = atenção · vermelho = urgente · ciano = informação.
+ * Formas: cartões bem arredondados sobre fundo escuro, como painéis encaixados.
+ * Pares de texto/fundo conferidos para contraste de leitura (≥ 4,5:1).
+ */
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  /* Superfícies (do mais fundo ao mais alto) */
+  --color-canvas: #080d19;
+  --color-frame: #0e1627;
+  --color-surface: #131d33;
+  --color-raised: #1a2742;
+  --color-line: #24324f;
+
+  /* Tinta (textos) */
+  --color-ink: #e9eef8;
+  --color-ink-2: #aab6cc;
+  --color-ink-3: #8593ad;
+
+  /* Azul-cobalto (destaque) */
+  --color-cobalt-200: #b9ccff;
+  --color-cobalt-300: #8fadff;
+  --color-cobalt-400: #5f8bff;
+  --color-cobalt-500: #2f6bff;
+  --color-cobalt-600: #1f55e0;
+  --color-cobalt-700: #1843b5;
+
+  /* Sinalização (sempre com ícone ou texto, nunca só a cor) */
+  --color-good: #2bd197;
+  --color-warn: #f6bd41;
+  --color-bad: #f4627a;
+  --color-info: #45c6f5;
+
+  /* Texto escuro para usar em cima das cores cheias */
+  --color-on-color: #0a1222;
+
+  --radius-card: 1.6rem;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: var(--color-canvas);
+}
+
+body {
+  @apply min-h-screen text-ink antialiased;
+  background-image:
+    radial-gradient(56rem 34rem at 12% -10%, rgb(47 107 255 / 0.14), transparent 60%),
+    radial-gradient(48rem 30rem at 100% 0%, rgb(69 198 245 / 0.06), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* Números alinhados (indicadores, horários) */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cartão padrão do painel */
+@utility card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.045) inset,
+    0 24px 48px -32px rgb(0 0 0 / 0.9);
+}
+
+/* Moldura que abraça o painel inteiro (barra lateral e coluna da direita) */
+@utility panel {
+  background-color: var(--color-frame);
+  border-radius: var(--radius-card);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.04) inset;
+}
+
+/*
+ * Cartão "bilhete": cor cheia com dois recortes redondos nas laterais,
+ * como os indicadores do topo do painel.
+ */
+@utility ticket {
+  border-radius: 1.35rem;
+  -webkit-mask:
+    radial-gradient(circle 0.7rem at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 0.7rem at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 0.7rem at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 0.7rem at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
+}
+
+/* Tela de login: noite azul-marinho com luzes em movimento lento */
+@utility login-night {
+  background: linear-gradient(150deg, #060a14, #0b1427 50%, #0f1f45);
+}
+
+@utility login-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  pointer-events: none;
+  animation: orb-float 16s ease-in-out infinite alternate;
+}
+
+@keyframes orb-float {
+  to {
+    transform: translate3d(4rem, 3rem, 0) scale(1.12);
+  }
+}
+
+/* Impressão (ordem de serviço): papel branco, sem o fundo escuro do painel. */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    background-image: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Mantém as cores de fundo da OS ao imprimir (o navegador tira por padrão). */
+.print-exact {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Barras de rolagem discretas */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2b3a5c transparent;
+}
+
+::selection {
+  background: var(--color-cobalt-600);
+  color: white;
+}
+
+/* Foco visível para navegação por teclado */
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-cobalt-300;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "chatflow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chatflow: atendimento e pedidos de manutenção pelo WhatsApp",
+  "scripts": {
+    "instalar": "npm install && npm install --prefix backend && npm install --prefix frontend",
+    "banco": "docker compose -f banco-local/docker-compose.yml up -d",
+    "whatsapp": "docker compose -f evolution/docker-compose.yml up -d",
+    "servicos": "npm run banco && npm run whatsapp",
+    "db:setup": "npm run db:setup --prefix backend",
+    "dev": "concurrently -k -n api,painel -c cyan,blue \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "test": "npm test --prefix backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

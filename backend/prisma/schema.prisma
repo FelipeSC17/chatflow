@@ -1,0 +1,321 @@
+// Banco de dados do Chatflow: PostgreSQL (Supabase em produção; banco-local/ no Docker neste computador).
+// Prisma 7: a conexão é feita pelo conector @prisma/adapter-pg em src/lib/prisma.ts;
+// o endereço usado pelas migrações fica em prisma.config.ts.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Pessoa da equipe que entra no painel.
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  /// administrador | atendente
+  role         String    @default("administrador")
+  /// Senha criptografada (scrypt). A senha original nunca é guardada.
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+  /// Conversas que esta pessoa assumiu.
+  conversations Conversation[]
+
+  @@map("users")
+}
+
+/// Login aberto. O navegador guarda o token; aqui fica só o hash dele.
+model Session {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// Registro de quem fez o quê (logins, mudanças de configuração).
+model AuditLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  /// Quem fez (vazio em tentativas de login sem conta). Mantido mesmo se a conta for removida.
+  userId    String?
+  userName  String?
+  role      String?
+  /// Ex.: login.sucesso, login.falha
+  action    String
+  /// O que foi afetado (id ou e-mail)
+  target    String?
+  /// Detalhes curtos em JSON (sem dados sensíveis)
+  details   String?
+  ip        String?
+
+  @@index([createdAt])
+  @@index([action, createdAt])
+  @@map("audit_logs")
+}
+
+/// Tipo de serviço (nicho) de um pedido: Civil, Elétrica, Hidráulica...
+model ServiceType {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  /// Tipos desativados não aparecem para novos pedidos, mas os pedidos antigos continuam.
+  active    Boolean   @default(true)
+  position  Int       @default(0)
+  createdAt DateTime  @default(now())
+  requests  Request[]
+
+  @@map("service_types")
+}
+
+/// Pedido de manutenção.
+model Request {
+  id             String    @id @default(cuid())
+  /// Número sequencial; na tela aparece como protocolo PD-0001.
+  number         Int       @unique @default(autoincrement())
+  typeId         String
+  /// O defeito, nas palavras de quem pediu.
+  description    String
+  /// Onde fica o problema.
+  location       String
+  requesterName  String
+  /// Somente dígitos, com DDI (preenchido pelo WhatsApp ou à mão).
+  requesterPhone String?
+  /// normal | urgente
+  priority       String    @default("normal")
+  /// aberto | andamento | concluido | cancelado
+  status         String    @default("aberto")
+  /// manual | whatsapp
+  source         String    @default("manual")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  /// Quando foi concluído ou cancelado.
+  closedAt       DateTime?
+  /// Conversa em que o pedido nasceu (quando veio pelo chatbot).
+  conversationId String?
+  /// Nome do arquivo da foto em uploads/ (opcional).
+  photoFile      String?
+  /// Pedido criado no simulador do chatbot: aparece marcado como teste.
+  isTest         Boolean   @default(false)
+  /// Quando a planejadora marcou que já lançou este pedido no Prisma.
+  prismaLaunchedAt DateTime?
+  /// Versão (updatedAt) que já foi enviada para a Planilha Google.
+  sheetSyncedAt  DateTime?
+  /// Técnico que vai executar o serviço (aparece na ordem de serviço).
+  technicianId   String?
+  /// Data e hora previstas para o serviço.
+  scheduledAt    DateTime?
+  /// Orientações para o técnico (aparecem na ordem de serviço).
+  instructions   String?
+  /// Mão de obra cobrada, em centavos.
+  laborCents     Int       @default(0)
+  /// Faturamento: pendente | faturado | pago
+  billingStatus  String    @default("pendente")
+  billedAt       DateTime?
+  paidAt         DateTime?
+
+  type         ServiceType    @relation(fields: [typeId], references: [id])
+  technician   Technician?    @relation(fields: [technicianId], references: [id], onDelete: SetNull)
+  materials    RequestMaterial[]
+  conversation Conversation?  @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  events       RequestEvent[]
+
+  @@index([status, createdAt])
+  @@index([typeId])
+  @@map("requests")
+}
+
+/// Histórico do pedido: criação, mudanças de situação e anotações internas.
+model RequestEvent {
+  id        String   @id @default(cuid())
+  requestId String
+  /// criado | situacao | nota | edicao
+  kind      String
+  text      String
+  userName  String?
+  createdAt DateTime @default(now())
+
+  request Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, createdAt])
+  @@map("request_events")
+}
+
+/// Pessoa que conversa com a empresa. O telefone identifica quem é (vazio no simulador).
+model Contact {
+  id            String         @id @default(cuid())
+  name          String?
+  /// Somente dígitos, com DDI.
+  phone         String?        @unique
+  createdAt     DateTime       @default(now())
+  conversations Conversation[]
+
+  @@map("contacts")
+}
+
+/// Conversa de um contato com a empresa (pelo simulador ou pelo WhatsApp).
+model Conversation {
+  id            String   @id @default(cuid())
+  contactId     String
+  /// simulador | whatsapp
+  channel       String   @default("simulador")
+  /// Quem responde: bot | humano (atendente assumiu) | encerrada
+  status        String   @default("bot")
+  /// Em que pergunta o chatbot está e o que já coletou.
+  botStep       String   @default("inicio")
+  botData       Json     @default("{}")
+  lastMessageAt DateTime @default(now())
+  /// Atendente que assumiu a conversa (vazio = ninguém ainda).
+  assignedUserId String?
+  /// Quando a conversa foi encerrada.
+  closedAt      DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  contact      Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  assignedUser User?     @relation(fields: [assignedUserId], references: [id], onDelete: SetNull)
+  messages     Message[]
+  requests     Request[]
+
+  @@index([status, lastMessageAt])
+  @@index([lastMessageAt])
+  @@index([contactId, channel])
+  @@map("conversations")
+}
+
+/// Uma mensagem da conversa.
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String
+  /// cliente | bot | atendente | sistema
+  role           String
+  content        String
+  /// Nome do arquivo da imagem em uploads/ (quando a mensagem é uma foto).
+  mediaFile      String?
+  /// Quem escreveu, quando foi um atendente.
+  userName       String?
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+/// Configurações da empresa (uma linha só, id = 1).
+model Settings {
+  id          Int      @id @default(1)
+  /// Nome com que o chatbot se apresenta (vazio = COMPANY_NAME do .env).
+  companyName String?
+  /// Planilha Google: endereço do Apps Script publicado e a senha que ele confere (os dois criptografados).
+  sheetUrl    String?
+  sheetToken  String?
+  /// Dados da empresa no cabeçalho da ordem de serviço.
+  companyPhone    String?
+  companyAddress  String?
+  companyDocument String?
+  /// Textos do robô que o dono mudou no painel (só as mensagens diferentes do padrão).
+  botTexts    Json     @default("{}")
+  /// O robô pede foto depois do local?
+  botAskPhoto Boolean  @default(true)
+  updatedAt   DateTime @updatedAt
+
+  @@map("settings")
+}
+
+/// Resposta pronta que o atendente usa na conversa (digitando "/" na caixa de mensagem).
+model QuickReply {
+  id        String   @id @default(cuid())
+  /// Nome curto que aparece na lista, ex.: "Prazo de atendimento".
+  title     String
+  text      String
+  createdAt DateTime @default(now())
+
+  @@map("quick_replies")
+}
+
+/// Técnico de campo: quem executa o serviço. Não precisa ter login no sistema.
+model Technician {
+  id        String    @id @default(cuid())
+  name      String
+  /// Somente dígitos, com DDI (opcional).
+  phone     String?
+  /// Ex.: Eletricista, Encanador, Pedreiro.
+  role      String?
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  requests  Request[]
+
+  @@map("technicians")
+}
+
+/// Material do estoque (peças, fios, canos, tinta...).
+model Material {
+  id           String   @id @default(cuid())
+  name         String
+  /// Código interno (opcional).
+  code         String?
+  /// Unidade: un, m, kg, l, rolo, caixa...
+  unit         String   @default("un")
+  /// Custo de compra e preço cobrado do cliente, em centavos.
+  costCents    Int      @default(0)
+  priceCents   Int      @default(0)
+  /// Quantidade em estoque agora.
+  quantity     Float    @default(0)
+  /// Abaixo disto, o painel avisa que precisa comprar.
+  minQuantity  Float    @default(0)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  movements    StockMovement[]
+  usedIn       RequestMaterial[]
+
+  @@map("materials")
+}
+
+/// Entrada, saída ou ajuste de estoque (o histórico de cada material).
+model StockMovement {
+  id         String   @id @default(cuid())
+  materialId String
+  /// entrada | saida | estorno | ajuste
+  kind       String
+  /// Positivo entra, negativo sai.
+  quantity   Float
+  /// Saldo depois do movimento.
+  balance    Float
+  /// Pedido que usou o material (nas saídas e estornos).
+  requestId  String?
+  note       String?
+  userName   String?
+  createdAt  DateTime @default(now())
+
+  material Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@index([materialId, createdAt])
+  @@index([createdAt])
+  @@map("stock_movements")
+}
+
+/// Material usado num pedido (sai do estoque e entra no valor do serviço).
+model RequestMaterial {
+  id             String   @id @default(cuid())
+  requestId      String
+  materialId     String
+  quantity       Float
+  /// Preço e custo do momento em que foi usado (mudar o preço depois não altera serviços antigos).
+  unitPriceCents Int
+  unitCostCents  Int
+  userName       String?
+  createdAt      DateTime @default(now())
+
+  request  Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  material Material @relation(fields: [materialId], references: [id])
+
+  @@index([requestId])
+  @@map("request_materials")
+}
