@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/PostgreSQL-Prisma-4169E1?logo=postgresql&logoColor=white">
   <img src="https://img.shields.io/badge/WhatsApp-Evolution%20API-25D366?logo=whatsapp&logoColor=white">
   <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white">
+  <img src="https://img.shields.io/badge/testes-88-brightgreen">
 </p>
 
 <p align="center"><img src="docs/telas/02-painel-inicial.png" width="860" alt="Painel inicial"></p>
