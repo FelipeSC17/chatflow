@@ -35,6 +35,13 @@ Uma empresa de manutenção recebia pedidos (civil, elétrica, hidráulica) por 
 
 Mais telas em [`docs/telas`](docs/telas). Todas com **dados de exemplo**.
 
+## Destaques técnicos
+
+- **Robô como máquina de estados** — o fluxo `inicio → tipo → defeito → local → foto → confirmar` é uma função pura em [`chatbot.flow.ts`](backend/src/modules/chatbot/chatbot.flow.ts): recebe estado + mensagem e devolve novo estado, respostas e ação. Fácil de testar e de evoluir.
+- **Entende gente de verdade** — reconhece pedidos de atendente humano, cancelamento, "pular foto", confirmações e correções escritas de vários jeitos, sem depender de botões.
+- **Planilha que se atualiza sozinha** — o sistema gera o script do Google Apps Script ([`google-apps-script.ts`](backend/src/modules/planilha/google-apps-script.ts)) e mantém a planilha do planejamento sincronizada, além do Excel para baixar.
+- **88 testes** cobrindo robô, pedidos, OS, estoque, planilha e WhatsApp em [`backend/tests`](backend/tests).
+
 ## Arquitetura
 
 ```
