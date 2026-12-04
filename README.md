@@ -59,4 +59,4 @@ Como rodar: [`docs/COMO-RODAR.md`](docs/COMO-RODAR.md) · Plano por etapas: [`PL
 
 ---
 
-Desenvolvido por [Felipe Soares Cavalcante](https://github.com/FelipeSC17), com desenvolvimento assistido por IA (Claude Code).
+Desenvolvido por [Felipe Soares Cavalcante](https://github.com/FelipeSC17).
