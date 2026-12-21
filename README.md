@@ -2,6 +2,7 @@
 <p align="center">Atendimento via WhatsApp para empresas de manutenção predial: o robô recebe o pedido, a equipe resolve e o planejamento recebe tudo numa planilha.</p>
 
 <p align="center">
+  <a href="https://github.com/FelipeSC17/chatflow/actions/workflows/ci.yml"><img src="https://github.com/FelipeSC17/chatflow/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Node.js-Express-339933?logo=node.js&logoColor=white">
   <img src="https://img.shields.io/badge/Next.js-Tailwind-000?logo=next.js">
   <img src="https://img.shields.io/badge/PostgreSQL-Prisma-4169E1?logo=postgresql&logoColor=white">
