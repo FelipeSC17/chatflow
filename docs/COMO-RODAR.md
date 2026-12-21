@@ -16,7 +16,14 @@ npm.cmd run dev
 
 Para parar: `Ctrl + C` no terminal (responda `S` se o Windows perguntar).
 
-Primeira vez num computador novo: `npm.cmd run instalar`, crie `banco-local/.env` com `POSTGRES_PASSWORD=...`, coloque a mesma senha no `DATABASE_URL` de `backend/.env` e rode `npm.cmd run db:setup`.
+Primeira vez num computador novo:
+
+1. `npm.cmd run instalar`
+2. Copie `banco-local/.env.example` para `banco-local/.env` e `backend/.env.example` para `backend/.env`.
+3. Escolha uma senha e coloque a mesma em `POSTGRES_PASSWORD` e no lugar de `SENHA` no `DATABASE_URL`.
+4. `npm.cmd run banco` e depois `npm.cmd run db:setup`
+
+A pasta `evolution/` (WhatsApp) não vai para o repositório. Sem ela, ligue só o banco com `npm.cmd run banco`; o simulador do robô funciona igual.
 
 ## Endereços
 

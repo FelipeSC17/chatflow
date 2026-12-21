@@ -9,6 +9,5 @@ dist/
 logs/
 uploads/
 backups/
-banco-local/
-evolution/
+/evolution/
 certs/
