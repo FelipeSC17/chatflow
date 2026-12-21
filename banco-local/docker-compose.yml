@@ -1,0 +1,22 @@
+# PostgreSQL só para desenvolvimento e testes neste computador (em produção o banco é o Supabase).
+# Ligar: docker compose up -d   (dentro desta pasta). Senha no .env desta pasta.
+name: chatflow-banco-local
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: chatflow_banco_local
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: chatflow
+      POSTGRES_USER: chatflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # Só este computador acessa. Porta 5433 para não brigar com o banco do Oralis (5432).
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - banco:/var/lib/postgresql/data
+    mem_limit: 256m
+
+volumes:
+  banco:
