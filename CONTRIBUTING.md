@@ -10,7 +10,7 @@ Obrigado pelo interesse! O fluxo é simples:
 
 ## Rodando localmente
 
-Veja o passo a passo no `README.md` (seção "Rodar localmente").
+Veja o passo a passo em [`docs/COMO-RODAR.md`](docs/COMO-RODAR.md).
 
 ## Estilo
 

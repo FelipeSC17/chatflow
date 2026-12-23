@@ -1,6 +1,6 @@
 # Chatflow
 
-Atendimento pelo WhatsApp e pedidos de manutenção em um só lugar. Plano completo em [PLANO.md](PLANO.md).
+Atendimento pelo WhatsApp e pedidos de manutenção em um só lugar.
 
 ## Como ligar (Windows / PowerShell)
 
@@ -46,8 +46,7 @@ Os testes usam um esquema temporário do banco local e o apagam no final; não t
 CHATFLOW/
 ├─ backend/      API (Node.js, Express, Prisma, PostgreSQL)
 ├─ frontend/     Painel (Next.js, Tailwind)
-├─ banco-local/  Banco de dados para desenvolvimento (Docker)
-└─ PLANO.md      Etapas do projeto
+└─ banco-local/  Banco de dados para desenvolvimento (Docker)
 ```
 
 ## Cuidados
