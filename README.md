@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/testes-88-brightgreen">
 </p>
 
-<p align="center"><img src="docs/telas/02-painel-inicial.png" width="860" alt="Painel inicial"></p>
+<p align="center"><img src="docs/telas/07-conversas-atendimento.png" width="860" alt="Conversas do WhatsApp no painel de atendimento"></p>
 
 ## O problema
 
@@ -31,7 +31,7 @@ Uma empresa de manutenção recebia pedidos (civil, elétrica, hidráulica) por 
 
 | | |
 |---|---|
-| <img src="docs/telas/07-conversas-atendimento.png" alt="Conversas"> | <img src="docs/telas/08-chatbot-mensagens-editaveis.png" alt="Mensagens do robô"> |
+| <img src="docs/telas/04-detalhes-do-pedido.png" alt="Detalhes do pedido"> | <img src="docs/telas/08-chatbot-mensagens-editaveis.png" alt="Mensagens do robô"> |
 | <img src="docs/telas/03-pedidos.png" alt="Pedidos"> | <img src="docs/telas/11-ordem-de-servico.png" alt="Ordem de serviço"> |
 
 Mais telas em [`docs/telas`](docs/telas). Todas com **dados de exemplo**.
@@ -52,11 +52,11 @@ WhatsApp    Evolution API (Docker)                    QR Code, mídia
 Sheets      Google Apps Script                        planilha atualizada sozinha
 ```
 
-Como rodar: [`docs/COMO-RODAR.md`](docs/COMO-RODAR.md) · Plano por etapas: [`PLANO.md`](PLANO.md)
+Como rodar: [`docs/COMO-RODAR.md`](docs/COMO-RODAR.md)
 
 ## Status
 
-9 de 13 etapas entregues. Próximas: IA (Gemini) para entender texto livre, indicadores reais e publicação.
+9 de 13 etapas entregues. O painel inicial ainda mostra números de exemplo. Próximas: indicadores reais, IA (Gemini) para entender texto livre e publicação.
 
 ---
 
